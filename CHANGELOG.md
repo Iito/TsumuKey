@@ -15,6 +15,13 @@ Rules (from 0.6.0):
   has its own version (v10 = training round 10).
 - Versions before 0.6.0 were set by feel and written with two parts (0.1 to 0.6).
 
+## 0.14.3 (build 127), 2026-11-29
+- Japanese (Kana) mode: the dictionary cache is capped at 8 MB, dropping the least recently
+  used entries. The keyboard is limited to about 76 MB on iPhone 15, and the cache used to grow
+  without limit during a long session. In a 1,000-conversion run on an iPhone 16 the footprint
+  stayed at 28 to 31 MB, where it had stepped up to 43 to 45 MB. Conversion results are identical
+  (azooKey's `anco evaluate`, 109 queries). Uses the azooKey fork tag 0.11.2-tsumukey.2.
+
 ## 0.14.2 (build 116), 2026-11-24
 - Currency rates: a Download rates / Update rates button in the Suggestion Bar settings. On
   mobile data the app asks before downloading. Automatic updates wait for Wi-Fi.

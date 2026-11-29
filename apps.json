@@ -59,6 +59,24 @@
       ],
       "versions": [
         {
+          "version": "0.14.3",
+          "buildVersion": "127",
+          "date": "2026-11-29",
+          "localizedDescription": "Japanese mode uses less memory in a long session, so the keyboard is less likely to be closed by iOS. Requires iOS 18.",
+          "downloadURL": "https://github.com/Iito/TsumuKey/releases/download/v0.14.3/TsumuKey-0.14.3.ipa",
+          "size": 36867271,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "0.14.2",
+          "buildVersion": "116",
+          "date": "2026-11-24",
+          "localizedDescription": "Currency rates download on demand, settings backup and import, and new symbol long-presses. Requires iOS 18.",
+          "downloadURL": "https://github.com/Iito/TsumuKey/releases/download/v0.14.2/TsumuKey-0.14.2.ipa",
+          "size": 36865144,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "0.14.1",
           "buildVersion": "110",
           "date": "2026-11-16",

@@ -165,6 +165,34 @@ final class TypingBench: XCTestCase {
         }
     }
 
+    /// Memory profiling: opens the emoji panel from the comma's long-press,
+    /// picks one emoji and goes back to ABC, several times.
+    /// EMOJI_KEY, EMOJI_PICK and EMOJI_ABC are "x,y" in points (EMOJI_PICK and
+    /// EMOJI_ABC may be left out to just look at the panel); EMOJI_TIMES the repeats.
+    func testEmojiSession() throws {
+        let env = ProcessInfo.processInfo.environment
+        func point(_ name: String) -> CGPoint? {
+            let v = (env[name] ?? "").split(separator: ",").compactMap { Double($0) }
+            return v.count == 2 ? CGPoint(x: v[0], y: v[1]) : nil
+        }
+        let key = try XCTUnwrap(point("EMOJI_KEY"))
+        let times = Int(env["EMOJI_TIMES"] ?? "") ?? 1
+        app.buttons["clearField"].tap()
+        field.tap()
+        usleep(400_000)
+        for n in 0..<times {
+            at(key.x, key.y).press(forDuration: 0.7)
+            sleep(1)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "emoji-\(n)"
+            shot.lifetime = .keepAlways
+            add(shot)
+            if let pick = point("EMOJI_PICK") { at(pick.x, pick.y).tap(); usleep(500_000) }
+            if let abc = point("EMOJI_ABC") { at(abc.x, abc.y).tap(); sleep(1) }
+        }
+        print("BENCHOUT|emoji|\(text)")
+    }
+
     /// Screenshots of the 123 layouts: hold 123 (symbols by default), then
     /// the "#+=" page. SHOT_123 and SHOT_PAGE are "x,y" in points.
     func testSymbolsShots() throws {

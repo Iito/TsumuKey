@@ -27,6 +27,29 @@ Rules (from 0.6.0):
 ## Phone builds for 0.14.2 (not in the release notes)
 Builds installed on iPhone 15 while 0.14.2 was in development.
 
+- Build 125: the kana dictionary's cache is capped at 8 MB (`maxCachedLOUDSBytes`, in the local
+  copy of the azooKey fork), dropping the least recently used entries. In a 1,000-conversion
+  run on the iPhone 16 the footprint stayed at 28 to 31 MB, where the uncapped cache stepped up
+  to 43 to 45 MB. Conversion results are identical.
+- Build 124: memory log for comparing engines: `model loaded` shows the ranker's cost in KB,
+  `decodes=` and `kana conversions=` lines show the footprint every 50 and 25 uses. On the
+  iPhone 16 Pro Max the spindll ranker used about 4 MB less than the all-Swift one while typing
+  and 7 to 9 MB less at load; in Kana mode they were the same.
+- Build 122: the small ranker now runs in spindll (Rust). Its weights stay memory-mapped as
+  Float16, so on the host it adds about 0 MB when loaded and 1.5 MB after use, against 5 and 9 MB
+  in Swift. Its scores are identical to the Swift version's.
+- Build 121: Gemma now runs in spindll (SpindllKit, built from the Vendor/spindll submodule)
+  instead of the vendored llama.cpp. The small ranker is unchanged.
+- Build 120: the kana dictionary is dropped when the keyboard closes while the footprint is over
+  45 MB, and reloads on the next open. Its lookup cache never evicts, and the log showed the
+  footprint at open growing from 35 to 58 MB over three hours until iOS killed the keyboard.
+- Build 119: fewer memory kills. A memory warning no longer reloads the model and the kana
+  dictionary (it freed nothing, and every keyboard iOS kept alive did it, so a burst reloaded them
+  many times). The keyboard view is built when the keyboard appears, not when iOS creates it, and
+  only the keyboard on screen drives the text field. The ranker file is memory-mapped, the kana
+  check no longer blocks the main thread, and the keyboard log is thread-safe. The log also shows
+  how many keyboards are alive (`live=`) and when the keyboard has appeared. Local build, not
+  pushed.
 - Build 117: a crash report for the keyboard, saved in the app group's CrashReports folder. It
   covers uncaught exceptions, fatal signals, and an open keyboard that was ended without a close
   (for example by iOS for memory). Built on the memory-log branch, on top of 0.14.2 (build 116).

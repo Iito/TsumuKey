@@ -8,7 +8,7 @@
 # Shared/Settings.swift).
 #
 # usage: Tools/make_ipa.sh      -> dist/TsumuKey-<version>.ipa
-# Needs Tools/build_llama_ios.sh to have run once.
+# Needs Tools/build_spindll_ios.sh to have run once.
 set -e
 cd "$(dirname "$0")/.."
 

@@ -26,6 +26,7 @@ final class Predictor {
     func load() {
         queue.async { [self] in
             guard decoder == nil, !loadFailed else { return }
+            let before = Memory.footprintKB()
             guard let words = Bundle.main.url(forResource: "lexicon-eu6", withExtension: "bin"),
                   let lexicon = Lexicon(url: words),
                   let lm = makeScorer(lexicon) else {
@@ -34,7 +35,7 @@ final class Predictor {
             }
             decoder = WordDecoder(lm: lm, lexicon: lexicon)
             apply()
-            KeyboardLog.note("model loaded")
+            KeyboardLog.note("model loaded ranker=\(Self.engine) loadedKB=\(Memory.footprintKB() - before)")
             DispatchQueue.main.async { self.isReady = true }
         }
     }
@@ -57,13 +58,13 @@ final class Predictor {
             // Downloaded by the app (ModelStore); falls back to the small ranker
             // so the keyboard still corrects when Gemma isn't there.
             if let path = ModelStore.gemmaURL()?.path, let lm = LanguageModel(path: path) { return lm }
-            guard let url = ModelStore.rankerURL()?.url, let r = Ranker(url: url) else { return nil }
+            guard let url = ModelStore.rankerURL()?.url, let r = ActiveRanker(url: url) else { return nil }
             r.lexicon = lexicon
             return r
         case .dense, .moe:
             let bundledMoE = model == .moe ? Bundle.main.url(forResource: "ranker-moe", withExtension: "rank") : nil
             guard let url = bundledMoE ?? ModelStore.rankerURL()?.url,
-                  let r = Ranker(url: url) else { return nil }
+                  let r = ActiveRanker(url: url) else { return nil }
             r.lexicon = lexicon
             return r
         }
@@ -86,7 +87,7 @@ final class Predictor {
         decoder?.lexicon.languages = list.reduce(0) { $0 | $1.bit }
         decoder?.suggestionLanguages = languages.reduce(0) { $0 | $1.bit }
         decoder?.french = languages.contains(.french)
-        (decoder?.lm as? Ranker)?.languages = languages
+        (decoder?.lm as? ActiveRanker)?.languages = languages
     }
 
     /// Gemma 3 270M, as published on the TsumuKey Hugging Face repo.
@@ -145,14 +146,45 @@ final class Predictor {
         }
     }
 
+    /// Which ranker runs: "spindll" (Rust, memory-mapped) or "swift" (the
+    /// all-Swift one, only in builds made with -DSWIFT_RANKER, for comparing memory).
+    static let engine = { () -> String in
+        #if SWIFT_RANKER
+        return "swift"
+        #else
+        return "spindll"
+        #endif
+    }()
+    private var decodes = 0   // queue only
+
     private func run(_ request: DecodeRequest, full: Bool, _ completion: @escaping (DecodeResult) -> Void) {
         guard let decoder else { return }
         let result = decoder.decode(request, full: full)
+        decodes += 1
+        if decodes % 50 == 0 { KeyboardLog.note("decodes=\(decodes) ranker=\(Self.engine) footprintKB=\(Memory.footprintKB())") }
         DispatchQueue.main.async { completion(result) }
     }
 }
 
+#if SWIFT_RANKER
+typealias ActiveRanker = ReferenceRanker
+#else
+typealias ActiveRanker = Ranker
+#endif
+
 enum Memory {
+    /// Same as footprintMB, in KB: finer, for comparing the rankers.
+    static func footprintKB() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Int(info.phys_footprint / 1024) : -1
+    }
+
     /// What iOS counts against the keyboard's memory limit.
     static func footprintMB() -> Int {
         var info = task_vm_info_data_t()

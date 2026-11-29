@@ -14,14 +14,19 @@ settings:
     # unoptimized, which made typing feel laggy.
     SWIFT_OPTIMIZATION_LEVEL: "-O"
     MARKETING_VERSION: "0.14.2"
-    CURRENT_PROJECT_VERSION: "117"
+    CURRENT_PROJECT_VERSION: "125"
 packages:
   # azooKey's kana-kanji converter (MIT) with its default dictionary.
   AzooKeyKanaKanjiConverter:
     # Fork of 0.11.2 with Zenzai's llama.cpp target removed: Xcode 16 ignores
     # package traits, so it was linked but never embedded (launch crash).
+    # .2 adds maxCachedLOUDSBytes, which bounds the dictionary cache.
     url: https://github.com/Iito/AzooKeyKanaKanjiConverter
-    exactVersion: 0.11.2-tsumukey.1
+    exactVersion: 0.11.2-tsumukey.2
+  # Gemma's scorer (llama.cpp inside, CPU only): the Vendor/spindll submodule,
+  # built by Tools/build_spindll_ios.sh.
+  SpindllKit:
+    path: Vendor/spindll/ios/SpindllKit
   # Pinned: newer releases need Swift tools 6.4, Xcode 16.4 has 6.1.
   swift-collections:
     url: https://github.com/apple/swift-collections
@@ -53,16 +58,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tsumukey
-        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Vendor/llama-cpu/include
-        LIBRARY_SEARCH_PATHS: $(SRCROOT)/Vendor/llama-cpu/lib/$(PLATFORM_NAME)
-    preBuildScripts:
-      - name: Check llama.cpp
-        basedOnDependencyAnalysis: false
-        script: |
-          if [ ! -f "$SRCROOT/Vendor/llama-cpu/lib/$PLATFORM_NAME/libllama.a" ]; then
-            echo "error: llama.cpp isn't built. Run Tools/build_llama_ios.sh once (needs cmake and ninja)."
-            exit 1
-          fi
     dependencies:
       - target: Keyboard
 
@@ -113,20 +108,18 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tsumukey.keyboard
-        # llama.cpp, CPU-only static build (Tools/build_llama_ios.sh).
-        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Vendor/llama-cpu/include
-        LIBRARY_SEARCH_PATHS: $(SRCROOT)/Vendor/llama-cpu/lib/$(PLATFORM_NAME)
     preBuildScripts:
-      - name: Check llama.cpp
+      - name: Check spindll
         basedOnDependencyAnalysis: false
         script: |
-          if [ ! -f "$SRCROOT/Vendor/llama-cpu/lib/$PLATFORM_NAME/libllama.a" ]; then
-            echo "error: llama.cpp isn't built. Run Tools/build_llama_ios.sh once (needs cmake and ninja)."
+          if [ ! -d "$SRCROOT/Vendor/spindll/ios/SpindllKit/SpindllFFI.xcframework" ]; then
+            echo "error: spindll isn't built. Run Tools/build_spindll_ios.sh once (needs Rust, cmake and ninja)."
             exit 1
           fi
     dependencies:
       - package: AzooKeyKanaKanjiConverter
         product: KanaKanjiConverterModuleWithDefaultDictionary
+      - package: SpindllKit
 
   TsumuKeyUITests:
     type: bundle.ui-testing

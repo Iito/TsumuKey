@@ -8,7 +8,11 @@ enum KeyboardLog {
     private static let maxLines = 300
     private static let stamp: ISO8601DateFormatter = ISO8601DateFormatter()
 
+    /// Events come from the main thread and both engine queues.
+    private static let lock = NSLock()
+
     static func note(_ event: String) {
+        lock.lock(); defer { lock.unlock() }
         let line = "\(stamp.string(from: Date())) \(event) footprintMB=\(Memory.footprintMB()) availableMB=\(Memory.availableMB())"
         var lines = SharedSettings.defaults.stringArray(forKey: key) ?? []
         lines.append(line)
@@ -23,13 +27,15 @@ enum KeyboardLog {
     /// report only shows the abort, not the message.
     static func installExceptionHook() {
         NSSetUncaughtExceptionHandler { exception in
-            KeyboardLog.note("UNCAUGHT \(exception.name.rawValue): \(exception.reason ?? "no reason")")
+            // The report first: note() takes a lock that this thread may already hold.
             KeyboardCrashReport.recordException(exception)
+            KeyboardLog.note("UNCAUGHT \(exception.name.rawValue): \(exception.reason ?? "no reason")")
         }
     }
 
     /// The last `count` lines, oldest first.
     static func recent(_ count: Int) -> [String] {
-        Array((SharedSettings.defaults.stringArray(forKey: key) ?? []).suffix(count))
+        lock.lock(); defer { lock.unlock() }
+        return Array((SharedSettings.defaults.stringArray(forKey: key) ?? []).suffix(count))
     }
 }

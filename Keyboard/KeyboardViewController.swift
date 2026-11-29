@@ -11,11 +11,13 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidLoad()
         KeyboardLog.installExceptionHook()
         KeyboardCrashReport.checkPrevious()
-        KeyboardLog.note("load")
+        Self.live += 1
+        counted = true
+        KeyboardLog.note("load live=\(Self.live)")
         startWatchingSettings()
-        state.controller = self
 
-        installHost()
+        // The SwiftUI host is built in viewWillAppear: iOS creates controllers
+        // that never appear, and each would hold a full keyboard view tree.
         // 999, not required: iOS adds its own height constraint while the
         // keyboard animates in, and a required one would conflict with it.
         let height = view.heightAnchor.constraint(
@@ -76,6 +78,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // Only the controller on screen drives the text field: iOS also
+        // creates ones that never appear.
+        state.controller = self
         KeyboardCrashReport.opened()
         if host == nil {
             installHost()
@@ -141,6 +146,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     deinit {
+        if counted { Self.live -= 1 }
         CFNotificationCenterRemoveEveryObserver(CFNotificationCenterGetDarwinNotifyCenter(),
                                                 Unmanaged.passUnretained(observer).toOpaque())
     }
@@ -166,6 +172,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        KeyboardLog.note("appeared")
         // iOS watches the screen edges for system swipes and holds back any
         // touch there until it rules a swipe out (~60 ms). On a keyboard that
         // makes the outer keys (q, a, p, o…) lag, and a quick next tap can
@@ -192,23 +199,25 @@ final class KeyboardViewController: UIInputViewController {
         KeyboardCrashReport.closed()
         removeHost()
         KeyboardLog.note("close")
+        // The kana dictionary caches every prefix it looks up and never
+        // evicts: footprint at open grew from 35 to 58 MB over three hours.
+        // Past 45 MB it is dropped when the keyboard closes and reloads on
+        // the next open (the log line after "kana unloaded" shows what it freed).
+        if Memory.footprintMB() > 45 { KanaConverter.shared.unload() }
     }
 
-    private var lastReset = Date.distantPast
+    /// Controllers alive in this process (iOS keeps old ones around).
+    private static var live = 0
+    private var counted = false
 
     override func didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning()
+        // Only logged. Unloading and reloading the model and the kana
+        // dictionary here freed nothing (the base footprint stays ~57 MB
+        // without them) and every live controller did it, so a burst reloaded
+        // them many times over. The keyboard view only exists between
+        // viewWillAppear and viewDidDisappear, so there is nothing else to drop.
         KeyboardLog.note("memory warning")
-        // iOS sends these often, even with plenty left, and kills the keyboard
-        // near 76 MB (iPhone 15), falling back to the previous keyboard. Below
-        // 25 MB left, the model and the kana dictionary are dropped and loaded
-        // fresh, which also clears whatever they had built up. At most once a
-        // minute: warnings come in bursts.
-        guard Memory.availableMB() < 25, Date().timeIntervalSince(lastReset) > 60 else { return }
-        lastReset = Date()
-        state.predictor.unload()
-        KanaConverter.shared.unload()
-        state.loadEngines()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

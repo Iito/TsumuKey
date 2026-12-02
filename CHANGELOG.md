@@ -15,6 +15,13 @@ Rules (from 0.6.0):
   has its own version (v10 = training round 10).
 - Versions before 0.6.0 were set by feel and written with two parts (0.1 to 0.6).
 
+## 0.14.4 (build 129), 2026-12-02
+- Gemma and the small ranker now run on spindll (a Rust library, CPU only) instead of the
+  bundled llama.cpp and the all-Swift ranker. The ranker's file is memory-mapped, so it costs
+  less of the keyboard's ~76 MB limit: on an iPhone 16 Pro Max the footprint was about 4 MB
+  lower while typing and 7 to 9 MB lower at load. Rankings are identical to before.
+- Includes the 8 MB cap on the Japanese dictionary cache from 0.14.3.
+
 ## 0.14.3 (build 127), 2026-11-29
 - Japanese (Kana) mode: the dictionary cache is capped at 8 MB, dropping the least recently
   used entries. The keyboard is limited to about 76 MB on iPhone 15, and the cache used to grow

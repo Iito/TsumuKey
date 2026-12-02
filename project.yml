@@ -113,7 +113,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           if [ ! -d "$SRCROOT/Vendor/spindll/ios/SpindllKit/SpindllFFI.xcframework" ]; then
-            echo "error: spindll isn't built. Run Tools/build_spindll_ios.sh once (needs Rust, cmake and ninja)."
+            echo "error: spindll isn't built. Run Tools/build_spindll_ios.sh once (needs Rust, cmake, ninja and protobuf)."
             exit 1
           fi
     dependencies:

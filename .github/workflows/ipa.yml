@@ -29,7 +29,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_16.4.app && xcodebuild -version
 
       - name: Tools
-        run: brew install xcodegen cmake ninja
+        run: brew install xcodegen cmake ninja protobuf
 
       # spindll's xcframework only changes with the submodule or the scripts.
       - name: Submodule commit

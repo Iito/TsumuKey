@@ -8,10 +8,6 @@ xcuserdata/
 # Models the app downloads instead of shipping.
 Models/lexicon-enfr.bin
 
-# llama.cpp libraries built from the submodule (Tools/build_llama_ios.sh),
-# and the old xcframework.
-Vendor/llama-cpu/
-Vendor/llama/
 
 # Gemma is downloaded by the app (Hugging Face).
 Models/*.gguf

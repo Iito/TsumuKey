@@ -20,6 +20,7 @@ Rules (from 0.6.0):
   bundled llama.cpp and the all-Swift ranker. The ranker's file is memory-mapped, so it costs
   less of the keyboard's ~76 MB limit: on an iPhone 16 Pro Max the footprint was about 4 MB
   lower while typing and 7 to 9 MB lower at load. Rankings are identical to before.
+- The bundled llama.cpp (submodule and build script) is removed; spindll brings its own.
 - Includes the 8 MB cap on the Japanese dictionary cache from 0.14.3.
 
 ## 0.14.3 (build 127), 2026-11-29

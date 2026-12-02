@@ -117,7 +117,7 @@ Korean on 두벌식, the same way against the iOS Korean keyboard: careful 85.6%
 
 Requirements: macOS with Xcode 16, [XcodeGen](https://github.com/yonaskolb/XcodeGen),
 Rust with the iOS targets (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`),
-cmake and ninja (`brew install xcodegen cmake ninja`), an Apple developer team
+cmake and ninja (`brew install xcodegen cmake ninja protobuf`), an Apple developer team
 for signing.
 
 ```sh

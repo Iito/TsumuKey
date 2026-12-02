@@ -29,23 +29,25 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_16.4.app && xcodebuild -version
 
       - name: Tools
-        run: brew install xcodegen ninja
+        run: brew install xcodegen cmake ninja
 
-      # llama.cpp's static libraries only change with the submodule or the script.
+      # spindll's xcframework only changes with the submodule or the scripts.
       - name: Submodule commit
         id: sub
-        run: echo "sha=$(git rev-parse HEAD:Vendor/llama.cpp)" >> "$GITHUB_OUTPUT"
+        run: echo "sha=$(git rev-parse HEAD:Vendor/spindll)" >> "$GITHUB_OUTPUT"
 
-      - name: Restore llama.cpp
+      - name: Restore spindll
         id: cache
         uses: actions/cache@v6
         with:
-          path: Vendor/llama-cpu
-          key: llama-${{ steps.sub.outputs.sha }}-${{ hashFiles('Tools/build_llama_ios.sh', 'Tools/llama/module.modulemap') }}
+          path: Vendor/spindll/ios/SpindllKit/SpindllFFI.xcframework
+          key: spindll-${{ steps.sub.outputs.sha }}-${{ hashFiles('Tools/build_spindll_ios.sh') }}
 
-      - name: Build llama.cpp
+      - name: Build spindll
         if: steps.cache.outputs.cache-hit != 'true'
-        run: Tools/build_llama_ios.sh
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          Tools/build_spindll_ios.sh
 
       - name: Build IPA
         run: Tools/make_ipa.sh

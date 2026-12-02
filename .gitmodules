@@ -2,3 +2,6 @@
 	path = Vendor/llama.cpp
 	url = https://github.com/ggml-org/llama.cpp
 	shallow = true
+[submodule "Vendor/spindll"]
+	path = Vendor/spindll
+	url = https://github.com/Iito/spindll

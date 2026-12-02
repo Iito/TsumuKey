@@ -116,11 +116,12 @@ Korean on 두벌식, the same way against the iOS Korean keyboard: careful 85.6%
 ## Building
 
 Requirements: macOS with Xcode 16, [XcodeGen](https://github.com/yonaskolb/XcodeGen),
+Rust with the iOS targets (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`),
 cmake and ninja (`brew install xcodegen cmake ninja`), an Apple developer team
 for signing.
 
 ```sh
-Tools/build_llama_ios.sh          # once: builds llama.cpp from the Vendor/llama.cpp submodule
+Tools/build_spindll_ios.sh        # once: builds spindll (llama.cpp inside) from the Vendor/spindll submodule
 xcodegen generate                 # creates TsumuKey.xcodeproj from project.yml
 open TsumuKey.xcodeproj           # set your team, then build and run on an iPhone
 ```
@@ -145,9 +146,10 @@ model (`Models/ranker-*.rank`), the language detector (`Models/langid.tkl`) and
 the Korean word lists (`Models/words-ko.txt`, `Models/lexicon-ko.bin`). Gemma 3 is downloaded from the
 app, from [Hugging Face](https://huggingface.co/iito-sama/tsumukey-models).
 
-`Tools/build_llama_ios.sh` builds llama.cpp (a submodule pinned to b12063)
-as CPU-only static libraries into `Vendor/llama-cpu`, which isn't in git:
-Metal alone would use ~45 MB of the keyboard's ~76 MB memory limit.
+`Tools/build_spindll_ios.sh` builds [spindll](https://github.com/Iito/spindll)
+(a submodule, with llama.cpp inside) into `SpindllFFI.xcframework`, which isn't
+in git. It is the CPU-only keyboard build: Metal alone would use ~55 MB of the
+keyboard's ~76 MB memory limit. The keyboard uses it through SpindllKit.
 
 ## Project layout
 
@@ -158,8 +160,8 @@ Metal alone would use ~45 MB of the keyboard's ~76 MB memory limit.
 | `Shared/` | Settings shared by the app and the keyboard |
 | `UITests/` | On-device tests, typing benchmark, screenshot and demo runs |
 | `Models/` | Word lists, the small correction model, the language detector |
-| `Tools/` | llama.cpp build script and module map, icon generator |
-| `Vendor/` | llama.cpp (submodule) |
+| `Tools/` | spindll build script, icon generator |
+| `Vendor/` | spindll (submodule) |
 
 See `CHANGELOG.md` for what changed in each build.
 
@@ -167,7 +169,7 @@ See `CHANGELOG.md` for what changed in each build.
 
 | Component | Licence |
 |---|---|
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) (`Vendor/llama.cpp`, submodule) | MIT |
+| [spindll](https://github.com/Iito/spindll) (`Vendor/spindll`, submodule; llama.cpp inside) | Apache 2.0, MIT |
 | [AzooKeyKanaKanjiConverter](https://github.com/azooKey/AzooKeyKanaKanjiConverter) (Swift package, [patched fork](https://github.com/Iito/AzooKeyKanaKanjiConverter/tree/tsumukey)) | MIT |
 | azooKey's dictionary (inside the converter) | Apache 2.0 |
 | [Gemma 3 270M](https://ai.google.dev/gemma) (downloaded) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |

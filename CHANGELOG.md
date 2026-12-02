@@ -15,7 +15,7 @@ Rules (from 0.6.0):
   has its own version (v10 = training round 10).
 - Versions before 0.6.0 were set by feel and written with two parts (0.1 to 0.6).
 
-## 0.14.4 (build 129), 2026-12-02
+## 0.15.0 (build 129), 2026-12-02
 - Gemma and the small ranker now run on spindll (a Rust library, CPU only) instead of the
   bundled llama.cpp and the all-Swift ranker. The ranker's file is memory-mapped, so it costs
   less of the keyboard's ~76 MB limit: on an iPhone 16 Pro Max the footprint was about 4 MB

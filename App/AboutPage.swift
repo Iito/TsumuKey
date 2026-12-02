@@ -46,7 +46,7 @@ struct AboutPage: View {
 /// User-facing changes in this version; replace them when a new version
 /// reaches main (CHANGELOG.md is the build-by-build log).
 enum WhatsNew {
-    static let version = "0.14.4"
+    static let version = "0.15.0"
     static let changes = [
         "Suggestions use less memory (the ranker and Gemma run on spindll), so the keyboard is less likely to be closed by iOS.",
         "Japanese mode uses less memory in a long session: the dictionary cache is capped, so the keyboard is less likely to be closed by iOS.",

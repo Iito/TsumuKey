@@ -10,9 +10,9 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         startWatchingSettings()
-        state.controller = self
+        // The SwiftUI host is built in viewWillAppear: iOS creates controllers
+        // that never appear, and each would hold a full keyboard view tree.
 
-        installHost()
         // 999, not required: iOS adds its own height constraint while the
         // keyboard animates in, and a required one would conflict with it.
         let height = view.heightAnchor.constraint(
@@ -73,6 +73,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // Only the controller on screen drives the text field: iOS also
+        // creates ones that never appear.
+        state.controller = self
         if host == nil {
             installHost()
             Domains.loadStorefront()
@@ -185,22 +188,6 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         removeHost()
-    }
-
-    private var lastReset = Date.distantPast
-
-    override func didReceiveMemoryWarning() {
-        super.didReceiveMemoryWarning()
-        // iOS sends these often, even with plenty left, and kills the keyboard
-        // near 76 MB (iPhone 15), falling back to the previous keyboard. Below
-        // 25 MB left, the model and the kana dictionary are dropped and loaded
-        // fresh, which also clears whatever they had built up. At most once a
-        // minute: warnings come in bursts.
-        guard Memory.availableMB() < 25, Date().timeIntervalSince(lastReset) > 60 else { return }
-        lastReset = Date()
-        state.predictor.unload()
-        KanaConverter.shared.unload()
-        state.loadEngines()
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

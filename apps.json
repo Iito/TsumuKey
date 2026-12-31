@@ -59,6 +59,15 @@
       ],
       "versions": [
         {
+          "version": "0.15.0",
+          "buildVersion": "129",
+          "date": "2026-12-31",
+          "localizedDescription": "Suggestions and Japanese mode use less memory, so the keyboard is less likely to be closed by iOS. Known issue: it can still close right after switching to Kana. Requires iOS 18.",
+          "downloadURL": "https://github.com/Iito/TsumuKey/releases/download/v0.15.0/TsumuKey-0.15.0.ipa",
+          "size": 37026427,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "0.14.3",
           "buildVersion": "127",
           "date": "2026-11-29",
